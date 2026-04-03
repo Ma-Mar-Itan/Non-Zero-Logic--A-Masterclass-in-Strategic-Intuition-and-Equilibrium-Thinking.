@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Theory Masterclass</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Merriweather:ital,wght@0,300;0,700;1,300&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'warm-bg': '#FDFCF8',
+                        'warm-surface': '#F4F1EA',
+                        'warm-border': '#E2DCD0',
+                        'text-main': '#2A2F35',
+                        'text-muted': '#5C6773',
+                        'accent-primary': '#4A7C59', /* Muted Sage Green */
+                        'accent-primary-hover': '#3a6346',
+                        'accent-secondary': '#D4A373', /* Warm Sand */
+                        'accent-danger': '#E07A5F', /* Muted Rust */
+                        'p1-color': '#3D5A80', /* Blue for Player 1 */
+                        'p2-color': '#EE6C4D', /* Orange for Player 2 */
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* Custom scrollbar for a cleaner look */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #FDFCF8; }
+        ::-webkit-scrollbar-thumb { background: #D4A373; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #b0865e; }
+        
+        .glass-panel {
+            background: rgba(244, 241, 234, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 220, 208, 0.8);
+        }
+
+        /* Matrix Table Styling */
+        .matrix-table { border-collapse: separate; border-spacing: 4px; width: 100%; }
+        .matrix-cell { 
+            transition: all 0.2s ease; 
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .matrix-cell:hover { transform: scale(1.02); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .matrix-cell.active { border-color: #4A7C59; border-width: 2px; background-color: #fff; }
+        
+        /* Required Chart Container Styling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 400px; }
+        }
+    </style>
+</head>
+<body class="bg-warm-bg text-text-main font-sans antialiased selection:bg-accent-secondary selection:text-white">
+
+    <!-- Chosen Palette: Warm Neutrals (Off-white, Sand, Sage Green, Muted Rust, Slate Blue). Selected for a calm, academic, yet engaging feel, preventing cognitive overload while studying complex logic. -->
+    
+    <!-- Application Structure Plan: 
+         1. Hero/Intro: Hook the user, define the discipline.
+         2. The Foundations (Grid): Core taxonomy (Simultaneous, Zero-Sum, etc.) to build vocabulary.
+         3. The Strategic Sandbox (Interactive Dashboard): The core of the app. A tabbed interface allowing users to explore classic models (Prisoner's Dilemma, Stag Hunt, Chicken). Features an interactive HTML payoff matrix and a dynamic Chart.js visualization to compare outcomes.
+         4. Real-World Applications (Timeline/Grid): Connects theory to reality (Economics, Biology).
+         Rationale: Moving from definitions -> interactive exploration -> real-world synthesis aligns with adult learning principles. The tabbed "Sandbox" prevents scrolling fatigue and allows direct comparison of models. -->
+
+    <!-- Visualization & Content Choices: 
+         - Foundations: Interactive text cards (HTML/CSS hover states) -> Goal: Inform -> Clean, easily digestible bites.
+         - Payoff Matrices: Styled HTML Tables with JS click events -> Goal: Organize & Interact -> Standard format for Game Theory, interactive selection helps users understand payoff pairings. NO SVG used.
+         - Outcome Comparisons: Bar Chart (Chart.js) -> Goal: Compare -> Visually demonstrates the total societal utility vs individual utility of different matrix outcomes.
+         - Population Dynamics (Applications): Line Chart (Chart.js) -> Goal: Change over time -> Illustrates Evolutionary Game Theory (Hawk-Dove) equilibrium conceptually. NO Mermaid used. -->
+         
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-panel border-b border-warm-border">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0 flex items-center gap-2">
+                    <span class="text-2xl">♟️</span>
+                    <span class="font-serif font-bold text-xl text-accent-primary tracking-tight">Game Theory</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#foundations" class="text-text-muted hover:text-accent-primary transition-colors text-sm font-semibold tracking-wide uppercase">Foundations</a>
+                    <a href="#sandbox" class="text-text-muted hover:text-accent-primary transition-colors text-sm font-semibold tracking-wide uppercase">The Sandbox</a>
+                    <a href="#applications" class="text-text-muted hover:text-accent-primary transition-colors text-sm font-semibold tracking-wide uppercase">Applications</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto text-center">
+        <h1 class="text-5xl md:text-6xl font-serif font-bold text-text-main mb-6 leading-tight">
+            Mastering Strategic <span class="text-accent-primary">Decision Making</span>
+        </h1>
+        <p class="text-lg md:text-xl text-text-muted mb-10 font-light leading-relaxed">
+            Game Theory is not about games. It is the mathematical study of interactive decision making, where the outcome for each participant depends on the choices made by others. By the end of this interactive report, you will view human behavior, economics, and nature through a new, analytical lens.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="#sandbox" class="bg-accent-primary hover:bg-accent-primary-hover text-white px-8 py-3 rounded-full font-semibold transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                Explore the Sandbox
+            </a>
+            <a href="#foundations" class="bg-warm-surface border border-warm-border hover:border-accent-secondary text-text-main px-8 py-3 rounded-full font-semibold transition-all">
+                Learn the Basics
+            </a>
+        </div>
+    </header>
+
+    <!-- Foundations Section -->
+    <section id="foundations" class="py-20 bg-warm-surface">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-12">
+                <h2 class="text-3xl font-serif font-bold text-text-main mb-4">The Taxonomy of Games</h2>
+                <p class="text-text-muted max-w-3xl leading-relaxed">
+                    Before analyzing specific scenarios, we must categorize them. Every strategic interaction can be classified based on information, timing, and alignment of interests. Hover over the concepts below to build your analytical vocabulary.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card 1 -->
+                <div class="group bg-white p-6 rounded-xl border border-warm-border hover:border-accent-secondary transition-colors shadow-sm hover:shadow-md cursor-default h-full flex flex-col justify-between">
+                    <div>
+                        <div class="text-3xl mb-4">⏱️</div>
+                        <h3 class="font-bold text-lg mb-2 group-hover:text-accent-primary transition-colors">Simultaneous vs. Sequential</h3>
+                        <p class="text-sm text-text-muted">
+                            <strong class="text-text-main">Simultaneous:</strong> Players act at the same time without knowing others' choices (e.g., Rock-Paper-Scissors).<br><br>
+                            <strong class="text-text-main">Sequential:</strong> Players take turns and observe earlier actions (e.g., Chess).
+                        </p>
+                    </div>
+                </div>
+                <!-- Card 2 -->
+                <div class="group bg-white p-6 rounded-xl border border-warm-border hover:border-accent-secondary transition-colors shadow-sm hover:shadow-md cursor-default h-full flex flex-col justify-between">
+                    <div>
+                        <div class="text-3xl mb-4">⚖️</div>
+                        <h3 class="font-bold text-lg mb-2 group-hover:text-accent-primary transition-colors">Zero-Sum vs. Non-Zero-Sum</h3>
+                        <p class="text-sm text-text-muted">
+                            <strong class="text-text-main">Zero-Sum:</strong> One player's gain is exactly the other's loss (e.g., Poker). Total wealth is constant.<br><br>
+                            <strong class="text-text-main">Non-Zero-Sum:</strong> Possibility of mutual gain or mutual loss (e.g., Trade, War).
+                        </p>
+                    </div>
+                </div>
+                <!-- Card 3 -->
+                <div class="group bg-white p-6 rounded-xl border border-warm-border hover:border-accent-secondary transition-colors shadow-sm hover:shadow-md cursor-default h-full flex flex-col justify-between">
+                    <div>
+                        <div class="text-3xl mb-4">🤝</div>
+                        <h3 class="font-bold text-lg mb-2 group-hover:text-accent-primary transition-colors">Cooperative vs. Non-Cooperative</h3>
+                        <p class="text-sm text-text-muted">
+                            <strong class="text-text-main">Cooperative:</strong> Players can form binding, enforceable commitments (e.g., Legal contracts).<br><br>
+                            <strong class="text-text-main">Non-Cooperative:</strong> Agreements are not externally enforceable; self-interest rules (e.g., Cartels).
+                        </p>
+                    </div>
+                </div>
+                <!-- Card 4 -->
+                <div class="group bg-white p-6 rounded-xl border border-warm-border hover:border-accent-secondary transition-colors shadow-sm hover:shadow-md cursor-default h-full flex flex-col justify-between">
+                    <div>
+                        <div class="text-3xl mb-4">🎯</div>
+                        <h3 class="font-bold text-lg mb-2 group-hover:text-accent-primary transition-colors">The Nash Equilibrium</h3>
+                        <p class="text-sm text-text-muted">
+                            The cornerstone concept. A state where no player can increase their own payoff by unilaterally changing their strategy, assuming other players keep their strategies unchanged.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- The Interactive Sandbox -->
+    <section id="sandbox" class="py-20 bg-warm-bg relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-12 text-center">
+                <h2 class="text-3xl font-serif font-bold text-text-main mb-4">The Strategic Sandbox</h2>
+                <p class="text-text-muted max-w-2xl mx-auto">
+                    Select a classic game theory model. Read the scenario, analyze the payoff matrix, and click the cells to see how different strategic combinations affect the final outcome.
+                </p>
+            </div>
+
+            <!-- Dashboard Layout -->
+            <div class="bg-white rounded-2xl shadow-xl border border-warm-border overflow-hidden flex flex-col lg:flex-row">
+                
+                <!-- Sidebar / Tabs -->
+                <div class="w-full lg:w-1/4 bg-warm-surface border-b lg:border-b-0 lg:border-r border-warm-border p-4 flex flex-row lg:flex-col gap-2 overflow-x-auto lg:overflow-x-visible">
+                    <button onclick="switchGame('pd')" id="btn-pd" class="tab-btn w-full text-left px-4 py-3 rounded-lg font-semibold text-accent-primary bg-white border border-accent-primary shadow-sm transition-all whitespace-nowrap lg:whitespace-normal">
+                        Prisoner's Dilemma
+                    </button>
+                    <button onclick="switchGame('stag')" id="btn-stag" class="tab-btn w-full text-left px-4 py-3 rounded-lg font-semibold text-text-muted hover:bg-white hover:text-text-main transition-all whitespace-nowrap lg:whitespace-normal">
+                        Stag Hunt
+                    </button>
+                    <button onclick="switchGame('chicken')" id="btn-chicken" class="tab-btn w-full text-left px-4 py-3 rounded-lg font-semibold text-text-muted hover:bg-white hover:text-text-main transition-all whitespace-nowrap lg:whitespace-normal">
+                        Game of Chicken
+                    </button>
+                </div>
+
+                <!-- Main Content Area -->
+                <div class="w-full lg:w-3/4 p-6 lg:p-10">
+                    <div class="flex flex-col xl:flex-row gap-10">
+                        
+                        <!-- Left Column: Context & Matrix -->
+                        <div class="w-full xl:w-1/2 flex flex-col gap-6">
+                            <div>
+                                <h3 id="game-title" class="text-2xl font-bold font-serif mb-2">The Prisoner's Dilemma</h3>
+                                <p id="game-desc" class="text-text-muted text-sm leading-relaxed">
+                                    Two suspects are arrested. The police offer them a deal: betray your partner (Defect) or stay silent (Cooperate). If both stay silent, they get 1 year. If both betray, they get 2 years. If one betrays and the other is silent, the betrayer goes free (0) and the silent one gets 3 years.
+                                </p>
+                            </div>
+
+                            <!-- Interactive Matrix -->
+                            <div class="bg-warm-surface p-4 rounded-xl border border-warm-border">
+                                <h4 class="text-sm font-bold text-center mb-4 uppercase tracking-wider text-text-muted">Payoff Matrix <span class="font-normal normal-case text-xs">(Click cells to analyze)</span></h4>
+                                
+                                <table class="matrix-table text-center text-sm">
+                                    <tr>
+                                        <td class="w-1/6"></td>
+                                        <td class="w-1/6"></td>
+                                        <td colspan="2" class="font-bold text-p2-color pb-2 border-b border-warm-border">Player 2 (Row)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="w-1/6"></td>
+                                        <td class="w-1/6"></td>
+                                        <td id="p2-s1-label" class="font-semibold py-2">Cooperate</td>
+                                        <td id="p2-s2-label" class="font-semibold py-2">Defect</td>
+                                    </tr>
+                                    <tr>
+                                        <td rowspan="2" class="font-bold text-p1-color pr-2 border-r border-warm-border rotate-180" style="writing-mode: vertical-rl;">Player 1 (Col)</td>
+                                        <td id="p1-s1-label" class="font-semibold px-2">Cooperate</td>
+                                        
+                                        <!-- Cell 1,1 -->
+                                        <td class="p-1">
+                                            <div id="cell-0" onclick="selectOutcome(0)" class="matrix-cell bg-white border border-warm-border rounded p-3 h-full flex flex-col justify-center items-center gap-1">
+                                                <div class="flex justify-center gap-4 w-full font-mono text-lg">
+                                                    <span id="p1-val-0" class="text-p1-color font-bold">-1</span>
+                                                    <span class="text-warm-border">|</span>
+                                                    <span id="p2-val-0" class="text-p2-color font-bold">-1</span>
+                                                </div>
+                                                <span id="label-0" class="text-[10px] uppercase text-text-muted font-semibold hidden lg:block">Reward</span>
+                                            </div>
+                                        </td>
+                                        
+                                        <!-- Cell 1,2 -->
+                                        <td class="p-1">
+                                            <div id="cell-1" onclick="selectOutcome(1)" class="matrix-cell bg-white border border-warm-border rounded p-3 h-full flex flex-col justify-center items-center gap-1">
+                                                <div class="flex justify-center gap-4 w-full font-mono text-lg">
+                                                    <span id="p1-val-1" class="text-p1-color font-bold">-3</span>
+                                                    <span class="text-warm-border">|</span>
+                                                    <span id="p2-val-1" class="text-p2-color font-bold">0</span>
+                                                </div>
+                                                <span id="label-1" class="text-[10px] uppercase text-text-muted font-semibold hidden lg:block">Sucker / Temp</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td id="p1-s2-label" class="font-semibold px-2">Defect</td>
+                                        
+                                        <!-- Cell 2,1 -->
+                                        <td class="p-1">
+                                            <div id="cell-2" onclick="selectOutcome(2)" class="matrix-cell bg-white border border-warm-border rounded p-3 h-full flex flex-col justify-center items-center gap-1">
+                                                <div class="flex justify-center gap-4 w-full font-mono text-lg">
+                                                    <span id="p1-val-2" class="text-p1-color font-bold">0</span>
+                                                    <span class="text-warm-border">|</span>
+                                                    <span id="p2-val-2" class="text-p2-color font-bold">-3</span>
+                                                </div>
+                                                <span id="label-2" class="text-[10px] uppercase text-text-muted font-semibold hidden lg:block">Temp / Sucker</span>
+                                            </div>
+                                        </td>
+                                        
+                                        <!-- Cell 2,2 -->
+                                        <td class="p-1">
+                                            <div id="cell-3" onclick="selectOutcome(3)" class="matrix-cell bg-white border border-warm-border rounded p-3 h-full flex flex-col justify-center items-center gap-1 bg-gray-50 border-gray-300">
+                                                <div class="flex justify-center gap-4 w-full font-mono text-lg">
+                                                    <span id="p1-val-3" class="text-p1-color font-bold">-2</span>
+                                                    <span class="text-warm-border">|</span>
+                                                    <span id="p2-val-3" class="text-p2-color font-bold">-2</span>
+                                                </div>
+                                                <span id="label-3" class="text-[10px] uppercase text-text-muted font-semibold hidden lg:block text-accent-danger">Nash Eq.</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                                <div class="mt-4 text-xs text-text-muted text-center">
+                                    Format: (<span class="text-p1-color font-bold">Player 1 Payoff</span>, <span class="text-p2-color font-bold">Player 2 Payoff</span>). Higher is better.
+                                </div>
+                            </div>
+                            
+                            <!-- Insight Box -->
+                            <div id="insight-box" class="bg-blue-50 border-l-4 border-p1-color p-4 rounded-r-lg">
+                                <h4 class="font-bold text-p1-color mb-1 text-sm">Strategic Insight</h4>
+                                <p id="insight-text" class="text-sm text-text-main">
+                                    Click a cell in the matrix to see an analysis of that outcome.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Visualization -->
+                        <div class="w-full xl:w-1/2 flex flex-col justify-center">
+                            <h4 class="text-center font-semibold mb-4">Total System Utility (Combined Payoff)</h4>
+                            <!-- CHART CONTAINER: Strictly styled to prevent layout shifts/overflow -->
+                            <div class="chart-container">
+                                <canvas id="outcomeChart"></canvas>
+                            </div>
+                            <p class="text-xs text-text-muted text-center mt-4">
+                                This chart illustrates the "socially optimal" outcome vs. the likely outcome driven by individual rational self-interest.
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Applications Section -->
+    <section id="applications" class="py-20 bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-12">
+                <h2 class="text-3xl font-serif font-bold text-text-main mb-4">Beyond the Sandbox: Real-World Dynamics</h2>
+                <p class="text-text-muted max-w-3xl leading-relaxed">
+                    Game theory is not limited to stylized matrices. It models the evolution of species, the fluctuation of markets, and international diplomacy. Here is how the mathematics of strategy shapes our world.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                
+                <!-- Text Content -->
+                <div class="space-y-6">
+                    <div class="border-l-2 border-accent-secondary pl-6">
+                        <h3 class="text-xl font-bold text-text-main mb-2">Evolutionary Stable Strategies (Biology)</h3>
+                        <p class="text-sm text-text-muted">
+                            In biology, players don't "choose" strategies rationally; they inherit them (e.g., Aggressive "Hawk" vs. Peaceful "Dove"). The payoff is reproductive success. Over generations, populations reach an equilibrium where no mutant strategy can invade.
+                        </p>
+                    </div>
+                    <div class="border-l-2 border-accent-primary pl-6">
+                        <h3 class="text-xl font-bold text-text-main mb-2">Oligopoly Pricing (Economics)</h3>
+                        <p class="text-sm text-text-muted">
+                            Airlines or telecom companies constantly play an iterated Prisoner's Dilemma. If they collude to keep prices high, profits soar. But the temptation to secretly undercut the competitor to steal market share usually drives prices down to a Nash Equilibrium that benefits consumers.
+                        </p>
+                    </div>
+                    <div class="border-l-2 border-p1-color pl-6">
+                        <h3 class="text-xl font-bold text-text-main mb-2">Brinkmanship (Political Science)</h3>
+                        <p class="text-sm text-text-muted">
+                            The Cuban Missile Crisis was a classic "Game of Chicken." Both nations wanted to avoid mutual destruction (the worst payoff), but each wanted the other to swerve first to gain geopolitical dominance. Creating the perception of irrationality can actually be a winning strategy here.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Visualization: Population Dynamics Chart -->
+                <div class="bg-warm-surface p-6 rounded-xl border border-warm-border">
+                    <h4 class="font-bold text-center mb-2">Evolutionary Game Theory: Hawk vs. Dove</h4>
+                    <p class="text-xs text-center text-text-muted mb-6">Simulation of population ratio over time reaching equilibrium.</p>
+                    <!-- CHART CONTAINER -->
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="evoChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-text-main py-10 text-center text-warm-surface">
+        <p class="text-sm opacity-70 font-light">
+            Interactive Report generated for educational purposes. Master the logic, master the game.
+        </p>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- Data Storage: The Game Configurations ---
+        const gameData = {
+            pd: {
+                id: 'pd',
+                title: "The Prisoner's Dilemma",
+                desc: "Two suspects are arrested. The police offer them a deal: betray your partner (Defect) or stay silent (Cooperate). Individual rationality leads to a collectively worse outcome. This highlights why trust and enforceable contracts are necessary in society.",
+                s1: "Cooperate",
+                s2: "Defect",
+                // Payoffs: [P1, P2]. Using positive utilities for chart clarity (0=worst, 3=best)
+                payoffs: [
+                    [2, 2], // C,C (Reward)
+                    [0, 3], // C,D (Sucker, Temptation)
+                    [3, 0], // D,C (Temptation, Sucker)
+                    [1, 1]  // D,D (Nash Eq)
+                ],
+                labels: ["Reward (Mutual)", "Sucker (P1)", "Temptation (P1)", "Nash Eq. (Punishment)"],
+                nashIndex: 3,
+                insights: [
+                    "Both cooperated. This is the socially optimal outcome, yielding high mutual utility. However, it is unstable.",
+                    "Player 1 cooperated, Player 2 defected. Player 1 gets the 'sucker's payoff' while Player 2 reaps maximum reward.",
+                    "Player 1 defected, Player 2 cooperated. Player 1 acts selfishly and maximizes their reward at Player 2's expense.",
+                    "Both defected. This is the Nash Equilibrium. Because neither trusts the other, they both choose to betray, resulting in a suboptimal outcome for both."
+                ]
+            },
+            stag: {
+                id: 'stag',
+                title: "The Stag Hunt",
+                desc: "Two hunters can choose to hunt a Stag (high payoff) or a Hare (low payoff). Hunting a Stag requires cooperation; a single hunter cannot kill it. Hunting a Hare can be done alone. This models situations where trust is required for mutual benefit.",
+                s1: "Hunt Stag",
+                s2: "Hunt Hare",
+                payoffs: [
+                    [4, 4], // Stag, Stag (Nash 1 - Pareto optimal)
+                    [0, 2], // Stag, Hare
+                    [2, 0], // Hare, Stag
+                    [2, 2]  // Hare, Hare (Nash 2 - Risk dominant)
+                ],
+                labels: ["Mutual Success (Nash)", "Failed Stag Hunt", "Safe Hare Hunt", "Mutual Safe (Nash)"],
+                nashIndex: [0, 3], // Has two pure Nash equilibria
+                insights: [
+                    "Both hunted Stag. This is a Nash Equilibrium and the 'Pareto Optimal' outcome (best for everyone). It requires high trust.",
+                    "Player 1 went for the Stag, Player 2 played it safe with the Hare. Player 1 gets nothing because they needed help.",
+                    "Player 1 played it safe with the Hare, Player 2 went for the Stag. Player 1 gets a small reward, Player 2 gets nothing.",
+                    "Both hunted Hare. This is also a Nash Equilibrium (Risk Dominant). Without trust, people default to this safer, lower-yield outcome."
+                ]
+            },
+            chicken: {
+                id: 'chicken',
+                title: "The Game of Chicken",
+                desc: "Two drivers race towards each other. The first to swerve (Yield) is the 'chicken' and loses face. If neither swerves (Straight), they crash. This models brinkmanship, where creating a credible threat of mutual destruction is a tactic.",
+                s1: "Swerve",
+                s2: "Straight",
+                payoffs: [
+                    [2, 2], // Swerve, Swerve
+                    [1, 3], // Swerve, Straight (Nash 1)
+                    [3, 1], // Straight, Swerve (Nash 2)
+                    [0, 0]  // Straight, Straight (Crash)
+                ],
+                labels: ["Mutual Yield", "P1 Yields (Nash)", "P2 Yields (Nash)", "CRASH"],
+                nashIndex: [1, 2],
+                insights: [
+                    "Both swerved. A safe outcome, but neither gains dominance.",
+                    "Player 1 swerved, Player 2 drove straight. Player 2 wins dominance; this is a Nash Equilibrium.",
+                    "Player 1 drove straight, Player 2 swerved. Player 1 wins dominance; this is a Nash Equilibrium.",
+                    "Both drove straight. The worst possible outcome for both. The threat of this outcome is what drives the entire game."
+                ]
+            }
+        };
+
+        let currentGame = 'pd';
+        let barChartInstance = null;
+
+        // --- Core Interaction & State Management ---
+
+        function initApp() {
+            // Setup Evolutionary Chart immediately
+            setupEvolutionaryChart();
+            
+            // Load initial game (Prisoner's Dilemma)
+            switchGame('pd');
+        }
+
+        function switchGame(gameId) {
+            currentGame = gameId;
+            const data = gameData[gameId];
+
+            // 1. Update Navigation Tabs
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('text-accent-primary', 'bg-white', 'border', 'border-accent-primary', 'shadow-sm');
+                btn.classList.add('text-text-muted', 'hover:bg-white', 'hover:text-text-main');
+            });
+            const activeBtn = document.getElementById(`btn-${gameId}`);
+            activeBtn.classList.remove('text-text-muted', 'hover:bg-white', 'hover:text-text-main');
+            activeBtn.classList.add('text-accent-primary', 'bg-white', 'border', 'border-accent-primary', 'shadow-sm');
+
+            // 2. Update Text Content
+            document.getElementById('game-title').innerText = data.title;
+            document.getElementById('game-desc').innerText = data.desc;
+
+            // 3. Update Matrix Labels
+            document.getElementById('p1-s1-label').innerText = data.s1;
+            document.getElementById('p1-s2-label').innerText = data.s2;
+            document.getElementById('p2-s1-label').innerText = data.s1;
+            document.getElementById('p2-s2-label').innerText = data.s2;
+
+            // 4. Update Matrix Values & Styling
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`p1-val-${i}`).innerText = data.payoffs[i][0];
+                document.getElementById(`p2-val-${i}`).innerText = data.payoffs[i][1];
+                document.getElementById(`label-${i}`).innerText = data.labels[i];
+                
+                const cell = document.getElementById(`cell-${i}`);
+                cell.classList.remove('bg-gray-50', 'border-gray-300', 'active');
+                cell.classList.add('bg-white');
+
+                // Highlight Nash Equilibrium visually
+                let isNash = Array.isArray(data.nashIndex) ? data.nashIndex.includes(i) : data.nashIndex === i;
+                if(isNash) {
+                    cell.classList.replace('bg-white', 'bg-gray-50');
+                    cell.classList.replace('border-warm-border', 'border-gray-300');
+                    document.getElementById(`label-${i}`).classList.add('text-accent-danger');
+                } else {
+                    document.getElementById(`label-${i}`).classList.remove('text-accent-danger');
+                }
+            }
+
+            // Reset Insight Box
+            document.getElementById('insight-text').innerHTML = "<em>Click a cell in the matrix to see an analysis of that outcome.</em>";
+            document.getElementById('insight-box').classList.replace('border-accent-secondary', 'border-p1-color');
+            document.getElementById('insight-box').classList.replace('bg-orange-50', 'bg-blue-50');
+
+            // 5. Update Chart
+            updateBarChart(data);
+        }
+
+        function selectOutcome(index) {
+            const data = gameData[currentGame];
+            
+            // Highlight active cell
+            for(let i=0; i<4; i++) {
+                document.getElementById(`cell-${i}`).classList.remove('active');
+            }
+            document.getElementById(`cell-${index}`).classList.add('active');
+
+            // Update Insight Box
+            const insightBox = document.getElementById('insight-box');
+            insightBox.classList.replace('border-p1-color', 'border-accent-secondary');
+            insightBox.classList.replace('bg-blue-50', 'bg-orange-50');
+            
+            let isNash = Array.isArray(data.nashIndex) ? data.nashIndex.includes(index) : data.nashIndex === index;
+            let nashTag = isNash ? "<strong class='text-accent-danger block mt-2'>✓ This is a Nash Equilibrium.</strong>" : "";
+            
+            document.getElementById('insight-text').innerHTML = data.insights[index] + nashTag;
+
+            // Highlight bar in chart (Requires custom plugin or dataset manipulation, keeping it simple: just re-render with color highlight)
+            updateBarChart(data, index);
+        }
+
+        // --- Chart.js Implementations ---
+
+        function updateBarChart(data, highlightIndex = -1) {
+            const ctx = document.getElementById('outcomeChart').getContext('2d');
+            
+            // Calculate combined utility for the chart
+            const combinedUtility = data.payoffs.map(pair => pair[0] + pair[1]);
+            const labels = [`${data.s1}/${data.s1}`, `${data.s1}/${data.s2}`, `${data.s2}/${data.s1}`, `${data.s2}/${data.s2}`];
+            
+            // Colors: Base color vs Highlight color
+            const bgColors = combinedUtility.map((val, idx) => idx === highlightIndex ? '#4A7C59' : '#E2DCD0');
+            const borderColors = combinedUtility.map((val, idx) => idx === highlightIndex ? '#3a6346' : '#b5af9f');
+
+            if (barChartInstance) {
+                barChartInstance.data.labels = labels;
+                barChartInstance.data.datasets[0].data = combinedUtility;
+                barChartInstance.data.datasets[0].backgroundColor = bgColors;
+                barChartInstance.data.datasets[0].borderColor = borderColors;
+                barChartInstance.update();
+            } else {
+                barChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Total Combined Utility',
+                            data: combinedUtility,
+                            backgroundColor: bgColors,
+                            borderColor: borderColors,
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let idx = context.dataIndex;
+                                        return `P1: ${data.payoffs[idx][0]} | P2: ${data.payoffs[idx][1]} (Total: ${context.raw})`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: { display: true, text: 'System Utility' }
+                            },
+                            x: {
+                                title: { display: true, text: 'Strategy Pairing (P1/P2)' }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function setupEvolutionaryChart() {
+            const ctx = document.getElementById('evoChart').getContext('2d');
+            
+            // Synthetic data simulating population oscillation settling into equilibrium
+            const generations = Array.from({length: 30}, (_, i) => i + 1);
+            // Damped sine wave to simulate reaching equilibrium
+            const hawkRatio = generations.map(g => 0.6 + 0.3 * Math.sin(g * 0.5) * Math.exp(-g * 0.1));
+            const doveRatio = hawkRatio.map(h => 1 - h);
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: generations,
+                    datasets: [
+                        {
+                            label: '% Hawks (Aggressive)',
+                            data: hawkRatio,
+                            borderColor: '#E07A5F',
+                            backgroundColor: 'rgba(224, 122, 95, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: '% Doves (Peaceful)',
+                            data: doveRatio,
+                            borderColor: '#4A7C59',
+                            backgroundColor: 'rgba(74, 124, 89, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 6 } }
+                    },
+                    scales: {
+                        y: {
+                            min: 0, max: 1,
+                            ticks: { callback: function(value) { return (value * 100) + '%'; } },
+                            title: { display: true, text: 'Population Proportion' }
+                        },
+                        x: { title: { display: true, text: 'Generations' } }
+                    }
+                }
+            });
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', initApp);
+
+    </script>
+</body>
+</html>
