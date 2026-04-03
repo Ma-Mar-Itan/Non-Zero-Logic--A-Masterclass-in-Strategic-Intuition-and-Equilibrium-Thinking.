@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'page-bg': '#0B0F19', /* Deep Midnight Blue/Black */
+                        'sidebar-bg': '#111827', /* Dark Slate for separation */
+                        'border-color': '#374151', /* Subtle dark border */
+                        'text-main': '#F3F4F6', /* Crisp Off-White */
+                        'text-muted': '#9CA3AF', /* Soft Gray */
+                        'accent-primary': '#EF4444', /* Vibrant Crimson */
+                        'accent-secondary': '#60A5FA', /* Bright Royal Blue */
+                        'p1-color': '#60A5FA', /* Blue for Player 1 */
+                        'p2-color': '#F97316', /* Orange for Player 2 */
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    },
+                    typography: (theme) => ({
+                        DEFAULT: {
+                            css: {
+                                color: theme('colors.text-main'),
+                                a: { color: theme('colors.accent-secondary'), textDecoration: 'none', fontWeight: '600', '&:hover': { color: theme('colors.accent-primary') } },
+                                h1: { fontFamily: theme('fontFamily.serif'), fontWeight: '900', color: theme('colors.text-main'), fontSize: '3.5rem', lineHeight: '1.1', marginBottom: '1rem' },
+                                'h1 + p': { fontSize: '1.5rem', color: theme('colors.text-muted'), lineHeight: '1.4', fontWeight: '300', marginBottom: '3rem', fontFamily: theme('fontFamily.sans') },
+                                h2: { fontFamily: theme('fontFamily.serif'), fontWeight: '700', color: theme('colors.accent-primary'), marginTop: '3.5rem', borderBottom: '2px solid', borderBottomColor: theme('colors.border-color'), paddingBottom: '0.5rem' },
+                                h3: { fontFamily: theme('fontFamily.serif'), fontWeight: '700', color: theme('colors.text-main'), marginTop: '2.5rem' },
+                                blockquote: { borderLeftColor: theme('colors.accent-primary'), borderLeftWidth: '4px', fontStyle: 'italic', color: theme('colors.text-muted'), backgroundColor: 'rgba(17, 24, 39, 0.7)', padding: '1rem 1.5rem', borderRadius: '0 0.5rem 0.5rem 0' },
+                                'blockquote p:first-of-type::before': { content: 'none' },
+                                'blockquote p:last-of-type::after': { content: 'none' },
+                                strong: { color: theme('colors.text-main'), fontWeight: '700' }
+                            },
+                        },
+                    }),
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #4B5563; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6B7280; }
+        
+        body {
+            /* This is the new dark gradient. It will make the chessboard look moody and cinematic. */
+            /* Note: Ensure 'chess-bg.jpg' matches your exact image name. If you kept the double extension, use 'chess-bg.jpg.jpg' */
+            background-image: linear-gradient(rgba(11, 15, 25, 0.85), rgba(11, 15, 25, 0.95)), url('assets/images/chess-bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+    </style>
+</head>
+<body class="text-text-main font-sans antialiased selection:bg-accent-secondary selection:text-white">
+
+    {% include '_navbar.html' %}
+
+    <div class="flex min-h-screen pt-16">
+        
+        {% include '_sidebar.html' %}
+
+        <main class="flex-1 ml-0 md:ml-72 p-8 md:p-16 lg:p-24 flex justify-center">
+            <article class="prose lg:prose-lg max-w-3xl w-full">
+                {{ content }}
+            </article>
+        </main>
+
+    </div>
+
+    <script src="assets/js/game-configs.js"></script>
+    <script src="assets/js/game-engine.js"></script>
+</body>
+</html>

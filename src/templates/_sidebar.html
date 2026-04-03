@@ -1,0 +1,21 @@
+<aside class="w-72 fixed left-0 top-16 h-[calc(100vh-4rem)] bg-sidebar-bg/70 backdrop-blur-md border-r border-border-color overflow-y-auto hidden md:block z-40">
+    <div class="p-8">
+        <div class="text-xs font-bold uppercase tracking-widest text-text-muted mb-6 border-b border-border-color pb-2">
+            Curriculum
+        </div>
+        <nav class="space-y-4 text-sm font-medium">
+            <a href="index.html" class="flex items-center gap-3 transition-all {% if current_page == 'index' %}text-accent-primary font-bold{% else %}text-text-muted hover:text-text-main{% endif %}">
+                <span class="w-2 h-2 rounded-full {% if current_page == 'index' %}bg-accent-primary{% else %}bg-transparent{% endif %}"></span>
+                1. The Mental Shift
+            </a>
+            <a href="foundations.html" class="flex items-center gap-3 transition-all {% if current_page == 'foundations' %}text-accent-primary font-bold{% else %}text-text-muted hover:text-text-main{% endif %}">
+                <span class="w-2 h-2 rounded-full {% if current_page == 'foundations' %}bg-accent-primary{% else %}bg-transparent{% endif %}"></span>
+                2. Anatomy & Equilibrium
+            </a>
+            <a href="social-dilemmas.html" class="flex items-center gap-3 transition-all {% if current_page == 'social-dilemmas' %}text-accent-primary font-bold{% else %}text-text-muted hover:text-text-main{% endif %}">
+                <span class="w-2 h-2 rounded-full {% if current_page == 'social-dilemmas' %}bg-accent-primary{% else %}bg-transparent{% endif %}"></span>
+                3. Social Dilemmas
+            </a>
+        </nav>
+    </div>
+</aside>

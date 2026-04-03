@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social-Dilemmas - Non-Zero-Logic</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'page-bg': '#0B0F19', /* Deep Midnight Blue/Black */
+                        'sidebar-bg': '#111827', /* Dark Slate for separation */
+                        'border-color': '#374151', /* Subtle dark border */
+                        'text-main': '#F3F4F6', /* Crisp Off-White */
+                        'text-muted': '#9CA3AF', /* Soft Gray */
+                        'accent-primary': '#EF4444', /* Vibrant Crimson */
+                        'accent-secondary': '#60A5FA', /* Bright Royal Blue */
+                        'p1-color': '#60A5FA', /* Blue for Player 1 */
+                        'p2-color': '#F97316', /* Orange for Player 2 */
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    },
+                    typography: (theme) => ({
+                        DEFAULT: {
+                            css: {
+                                color: theme('colors.text-main'),
+                                a: { color: theme('colors.accent-secondary'), textDecoration: 'none', fontWeight: '600', '&:hover': { color: theme('colors.accent-primary') } },
+                                h1: { fontFamily: theme('fontFamily.serif'), fontWeight: '900', color: theme('colors.text-main'), fontSize: '3.5rem', lineHeight: '1.1', marginBottom: '1rem' },
+                                'h1 + p': { fontSize: '1.5rem', color: theme('colors.text-muted'), lineHeight: '1.4', fontWeight: '300', marginBottom: '3rem', fontFamily: theme('fontFamily.sans') },
+                                h2: { fontFamily: theme('fontFamily.serif'), fontWeight: '700', color: theme('colors.accent-primary'), marginTop: '3.5rem', borderBottom: '2px solid', borderBottomColor: theme('colors.border-color'), paddingBottom: '0.5rem' },
+                                h3: { fontFamily: theme('fontFamily.serif'), fontWeight: '700', color: theme('colors.text-main'), marginTop: '2.5rem' },
+                                blockquote: { borderLeftColor: theme('colors.accent-primary'), borderLeftWidth: '4px', fontStyle: 'italic', color: theme('colors.text-muted'), backgroundColor: 'rgba(17, 24, 39, 0.7)', padding: '1rem 1.5rem', borderRadius: '0 0.5rem 0.5rem 0' },
+                                'blockquote p:first-of-type::before': { content: 'none' },
+                                'blockquote p:last-of-type::after': { content: 'none' },
+                                strong: { color: theme('colors.text-main'), fontWeight: '700' }
+                            },
+                        },
+                    }),
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #4B5563; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6B7280; }
+        
+        body {
+            /* This is the new dark gradient. It will make the chessboard look moody and cinematic. */
+            /* Note: Ensure 'chess-bg.jpg' matches your exact image name. If you kept the double extension, use 'chess-bg.jpg.jpg' */
+            background-image: linear-gradient(rgba(11, 15, 25, 0.85), rgba(11, 15, 25, 0.95)), url('assets/images/chess-bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+    </style>
+</head>
+<body class="text-text-main font-sans antialiased selection:bg-accent-secondary selection:text-white">
+
+    <nav class="fixed top-0 w-full z-50 bg-page-bg/70 backdrop-blur-md border-b border-border-color h-16 flex items-center px-8">
+    <div class="flex items-center gap-3">
+        <span class="text-2xl text-accent-primary">🏛️</span>
+        <span class="font-serif font-bold text-xl text-text-main tracking-tight">Non-Zero-Logic</span>
+    </div>
+</nav>
+
+    <div class="flex min-h-screen pt-16">
+        
+        <aside class="w-72 fixed left-0 top-16 h-[calc(100vh-4rem)] bg-sidebar-bg/70 backdrop-blur-md border-r border-border-color overflow-y-auto hidden md:block z-40">
+    <div class="p-8">
+        <div class="text-xs font-bold uppercase tracking-widest text-text-muted mb-6 border-b border-border-color pb-2">
+            Curriculum
+        </div>
+        <nav class="space-y-4 text-sm font-medium">
+            <a href="index.html" class="flex items-center gap-3 transition-all text-text-muted hover:text-text-main">
+                <span class="w-2 h-2 rounded-full bg-transparent"></span>
+                1. The Mental Shift
+            </a>
+            <a href="foundations.html" class="flex items-center gap-3 transition-all text-text-muted hover:text-text-main">
+                <span class="w-2 h-2 rounded-full bg-transparent"></span>
+                2. Anatomy & Equilibrium
+            </a>
+            <a href="social-dilemmas.html" class="flex items-center gap-3 transition-all text-accent-primary font-bold">
+                <span class="w-2 h-2 rounded-full bg-accent-primary"></span>
+                3. Social Dilemmas
+            </a>
+        </nav>
+    </div>
+</aside>
+
+        <main class="flex-1 ml-0 md:ml-72 p-8 md:p-16 lg:p-24 flex justify-center">
+            <article class="prose lg:prose-lg max-w-3xl w-full">
+                <h1>Social Dilemmas &amp; Cooperation</h1>
+<p>This part is the moral core of game theory: individually rational behaviour can create collectively disastrous outcomes—and the escape routes are not sermons but incentive structures: repetition, monitoring, reputation, and enforceable rules.</p>
+<h2>The Prisoner’s Dilemma</h2>
+<p>The dilemma is not that people are evil; it is that incentives reward unilateral betrayal more than mutual trust. Individual rationality leads to a collectively worse outcome.</p>
+<div id="pd-matrix" class="my-8"></div>
+
+<h2>The Stag Hunt (Coordination)</h2>
+<p>Unlike the Prisoner's Dilemma, some games require trust for mutual benefit, but have multiple stable outcomes. Two hunters can choose to hunt a Stag (high payoff) or a Hare (low payoff). Hunting a Stag requires cooperation. </p>
+<p>Notice in the interactive matrix below how both (Stag, Stag) and (Hare, Hare) become Nash Equilibria. Without trust, people default to the safer, lower-yield outcome (Hare).</p>
+<div id="stag-matrix" class="my-8"></div>
+
+<script>
+    window.addEventListener('DOMContentLoaded', () => {
+        if (window.GameMatrixAnalyzer) {
+            window.matrices['pd-matrix'] = new GameMatrixAnalyzer('pd-matrix', 'pd');
+            window.matrices['stag-matrix'] = new GameMatrixAnalyzer('stag-matrix', 'stag');
+        }
+    });
+</script>
+            </article>
+        </main>
+
+    </div>
+
+    <script src="assets/js/game-configs.js"></script>
+    <script src="assets/js/game-engine.js"></script>
+</body>
+</html>
