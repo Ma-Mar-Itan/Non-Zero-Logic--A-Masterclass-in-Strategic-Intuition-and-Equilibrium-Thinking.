@@ -5,10 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Game Theory Masterclass</title>
     
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Merriweather:ital,wght@0,300;0,700;1,300&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
     
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -36,20 +34,19 @@
         }
     </script>
 
-    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
-        /* Custom scrollbar for a cleaner look */
+        /* Custom scrollbar */
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: #FDFCF8; }
         ::-webkit-scrollbar-thumb { background: #D4A373; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #b0865e; }
         
         .glass-panel {
-            background: rgba(244, 241, 234, 0.7);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(226, 220, 208, 0.8);
+            background: rgba(244, 241, 234, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(226, 220, 208, 0.8);
         }
 
         /* Matrix Table Styling */
@@ -63,135 +60,153 @@
         .matrix-cell:hover { transform: scale(1.02); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
         .matrix-cell.active { border-color: #4A7C59; border-width: 2px; background-color: #fff; }
         
-        /* Required Chart Container Styling */
+        /* Chart Container Styling */
         .chart-container {
             position: relative;
             width: 100%;
             max-width: 800px;
-            margin-left: auto;
-            margin-right: auto;
+            margin: auto;
             height: 350px;
-            max-height: 400px;
         }
         @media (min-width: 768px) {
             .chart-container { height: 400px; }
+        }
+
+        /* Accordion Styling */
+        details > summary {
+            list-style: none;
+        }
+        details > summary::-webkit-details-marker {
+            display: none;
         }
     </style>
 </head>
 <body class="bg-warm-bg text-text-main font-sans antialiased selection:bg-accent-secondary selection:text-white">
 
-    <!-- Chosen Palette: Warm Neutrals (Off-white, Sand, Sage Green, Muted Rust, Slate Blue). Selected for a calm, academic, yet engaging feel, preventing cognitive overload while studying complex logic. -->
-    
-    <!-- Application Structure Plan: 
-         1. Hero/Intro: Hook the user, define the discipline.
-         2. The Foundations (Grid): Core taxonomy (Simultaneous, Zero-Sum, etc.) to build vocabulary.
-         3. The Strategic Sandbox (Interactive Dashboard): The core of the app. A tabbed interface allowing users to explore classic models (Prisoner's Dilemma, Stag Hunt, Chicken). Features an interactive HTML payoff matrix and a dynamic Chart.js visualization to compare outcomes.
-         4. Real-World Applications (Timeline/Grid): Connects theory to reality (Economics, Biology).
-         Rationale: Moving from definitions -> interactive exploration -> real-world synthesis aligns with adult learning principles. The tabbed "Sandbox" prevents scrolling fatigue and allows direct comparison of models. -->
-
-    <!-- Visualization & Content Choices: 
-         - Foundations: Interactive text cards (HTML/CSS hover states) -> Goal: Inform -> Clean, easily digestible bites.
-         - Payoff Matrices: Styled HTML Tables with JS click events -> Goal: Organize & Interact -> Standard format for Game Theory, interactive selection helps users understand payoff pairings. NO SVG used.
-         - Outcome Comparisons: Bar Chart (Chart.js) -> Goal: Compare -> Visually demonstrates the total societal utility vs individual utility of different matrix outcomes.
-         - Population Dynamics (Applications): Line Chart (Chart.js) -> Goal: Change over time -> Illustrates Evolutionary Game Theory (Hawk-Dove) equilibrium conceptually. NO Mermaid used. -->
-         
-    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
-
-    <!-- Navigation -->
-    <nav class="fixed top-0 w-full z-50 glass-panel border-b border-warm-border">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <nav class="fixed top-0 w-full z-50 glass-panel">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <div class="flex-shrink-0 flex items-center gap-2">
                     <span class="text-2xl">♟️</span>
                     <span class="font-serif font-bold text-xl text-accent-primary tracking-tight">Game Theory</span>
                 </div>
                 <div class="hidden md:flex space-x-8">
-                    <a href="#foundations" class="text-text-muted hover:text-accent-primary transition-colors text-sm font-semibold tracking-wide uppercase">Foundations</a>
-                    <a href="#sandbox" class="text-text-muted hover:text-accent-primary transition-colors text-sm font-semibold tracking-wide uppercase">The Sandbox</a>
-                    <a href="#applications" class="text-text-muted hover:text-accent-primary transition-colors text-sm font-semibold tracking-wide uppercase">Applications</a>
+                    <a href="#paradigm" class="text-text-muted hover:text-accent-primary transition-colors text-sm font-semibold tracking-wide uppercase">The Paradigm</a>
+                    <a href="#anatomy" class="text-text-muted hover:text-accent-primary transition-colors text-sm font-semibold tracking-wide uppercase">Anatomy</a>
+                    <a href="#sandbox" class="text-text-muted hover:text-accent-primary transition-colors text-sm font-semibold tracking-wide uppercase">Sandbox</a>
+                    <a href="#advanced" class="text-text-muted hover:text-accent-primary transition-colors text-sm font-semibold tracking-wide uppercase">Advanced</a>
                 </div>
             </div>
         </div>
     </nav>
 
-    <!-- Hero Section -->
     <header class="pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto text-center">
         <h1 class="text-5xl md:text-6xl font-serif font-bold text-text-main mb-6 leading-tight">
-            Mastering Strategic <span class="text-accent-primary">Decision Making</span>
+            Mastering Strategic <br><span class="text-accent-primary">Intuition</span>
         </h1>
         <p class="text-lg md:text-xl text-text-muted mb-10 font-light leading-relaxed">
-            Game Theory is not about games. It is the mathematical study of interactive decision making, where the outcome for each participant depends on the choices made by others. By the end of this interactive report, you will view human behavior, economics, and nature through a new, analytical lens.
+            Game theory is not about games. It is the mathematical study of interactive decision making. Its true value is <strong>structural clarity</strong>: revealing the hidden leverage, fragility, and incentives that defeat ordinary common sense.
         </p>
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
             <a href="#sandbox" class="bg-accent-primary hover:bg-accent-primary-hover text-white px-8 py-3 rounded-full font-semibold transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
                 Explore the Sandbox
             </a>
-            <a href="#foundations" class="bg-warm-surface border border-warm-border hover:border-accent-secondary text-text-main px-8 py-3 rounded-full font-semibold transition-all">
-                Learn the Basics
+            <a href="#paradigm" class="bg-warm-surface border border-warm-border hover:border-accent-secondary text-text-main px-8 py-3 rounded-full font-semibold transition-all">
+                Read the Theory
             </a>
         </div>
     </header>
 
-    <!-- Foundations Section -->
-    <section id="foundations" class="py-20 bg-warm-surface">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="mb-12">
-                <h2 class="text-3xl font-serif font-bold text-text-main mb-4">The Taxonomy of Games</h2>
-                <p class="text-text-muted max-w-3xl leading-relaxed">
-                    Before analyzing specific scenarios, we must categorize them. Every strategic interaction can be classified based on information, timing, and alignment of interests. Hover over the concepts below to build your analytical vocabulary.
-                </p>
+    <section id="paradigm" class="py-20 bg-white border-y border-warm-border">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-serif font-bold text-text-main mb-4">The Mental Shift</h2>
+                <div class="w-24 h-1 bg-accent-secondary mx-auto rounded-full"></div>
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <!-- Card 1 -->
-                <div class="group bg-white p-6 rounded-xl border border-warm-border hover:border-accent-secondary transition-colors shadow-sm hover:shadow-md cursor-default h-full flex flex-col justify-between">
+            
+            <div class="prose prose-lg text-text-muted max-w-none">
+                <p class="text-xl leading-relaxed font-serif text-text-main italic mb-8 border-l-4 border-accent-primary pl-6">
+                    "Optimisation asks: What action maximises my payoff given the environment? Strategy asks: What action maximises my payoff given that other intelligent agents respond to my action—and to what they believe I will do?"
+                </p>
+                <div class="grid md:grid-cols-2 gap-10">
                     <div>
-                        <div class="text-3xl mb-4">⏱️</div>
-                        <h3 class="font-bold text-lg mb-2 group-hover:text-accent-primary transition-colors">Simultaneous vs. Sequential</h3>
-                        <p class="text-sm text-text-muted">
-                            <strong class="text-text-main">Simultaneous:</strong> Players act at the same time without knowing others' choices (e.g., Rock-Paper-Scissors).<br><br>
-                            <strong class="text-text-main">Sequential:</strong> Players take turns and observe earlier actions (e.g., Chess).
-                        </p>
+                        <h3 class="text-lg font-bold text-text-main mb-3">From Isolation to Interdependence</h3>
+                        <p class="mb-4 text-sm leading-relaxed">Most real failures in negotiation, competition, and institutional design are failures to model interdependence: you secure a “great move” in isolation and accidentally trigger a predictable counter-move that destroys the value.</p>
+                        <p class="text-sm leading-relaxed">Common sense treats actions as producing direct outcomes ("I cut price → I sell more"). The strategic lens forces the second step ("I cut price → they cut price → margins collapse"). The counter-move is not an accident; it is the point.</p>
                     </div>
-                </div>
-                <!-- Card 2 -->
-                <div class="group bg-white p-6 rounded-xl border border-warm-border hover:border-accent-secondary transition-colors shadow-sm hover:shadow-md cursor-default h-full flex flex-col justify-between">
-                    <div>
-                        <div class="text-3xl mb-4">⚖️</div>
-                        <h3 class="font-bold text-lg mb-2 group-hover:text-accent-primary transition-colors">Zero-Sum vs. Non-Zero-Sum</h3>
-                        <p class="text-sm text-text-muted">
-                            <strong class="text-text-main">Zero-Sum:</strong> One player's gain is exactly the other's loss (e.g., Poker). Total wealth is constant.<br><br>
-                            <strong class="text-text-main">Non-Zero-Sum:</strong> Possibility of mutual gain or mutual loss (e.g., Trade, War).
-                        </p>
-                    </div>
-                </div>
-                <!-- Card 3 -->
-                <div class="group bg-white p-6 rounded-xl border border-warm-border hover:border-accent-secondary transition-colors shadow-sm hover:shadow-md cursor-default h-full flex flex-col justify-between">
-                    <div>
-                        <div class="text-3xl mb-4">🤝</div>
-                        <h3 class="font-bold text-lg mb-2 group-hover:text-accent-primary transition-colors">Cooperative vs. Non-Cooperative</h3>
-                        <p class="text-sm text-text-muted">
-                            <strong class="text-text-main">Cooperative:</strong> Players can form binding, enforceable commitments (e.g., Legal contracts).<br><br>
-                            <strong class="text-text-main">Non-Cooperative:</strong> Agreements are not externally enforceable; self-interest rules (e.g., Cartels).
-                        </p>
-                    </div>
-                </div>
-                <!-- Card 4 -->
-                <div class="group bg-white p-6 rounded-xl border border-warm-border hover:border-accent-secondary transition-colors shadow-sm hover:shadow-md cursor-default h-full flex flex-col justify-between">
-                    <div>
-                        <div class="text-3xl mb-4">🎯</div>
-                        <h3 class="font-bold text-lg mb-2 group-hover:text-accent-primary transition-colors">The Nash Equilibrium</h3>
-                        <p class="text-sm text-text-muted">
-                            The cornerstone concept. A state where no player can increase their own payoff by unilaterally changing their strategy, assuming other players keep their strategies unchanged.
-                        </p>
+                    <div class="bg-warm-surface p-6 rounded-xl border border-warm-border">
+                        <h3 class="text-sm uppercase tracking-widest font-bold text-accent-danger mb-2">Diagnostic Question</h3>
+                        <p class="text-text-main font-serif italic mb-4">"If I took this action publicly and credibly, what is the best reply available to the other side—and would they actually take it?"</p>
+                        <h3 class="text-sm uppercase tracking-widest font-bold text-accent-primary mb-2">Practical Takeaway</h3>
+                        <p class="text-sm">Before acting, write down the counter-move that would make your action look foolish. If you cannot name it, you are not doing strategy yet.</p>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- The Interactive Sandbox -->
-    <section id="sandbox" class="py-20 bg-warm-bg relative">
+    <section id="anatomy" class="py-20 bg-warm-surface">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-16 md:w-2/3">
+                <h2 class="text-3xl font-serif font-bold text-text-main mb-4">The Anatomy of a Game</h2>
+                <p class="text-text-muted text-lg leading-relaxed">
+                    Game theory becomes practical when you can parse reality into game components. The goal is not a perfect mathematical model; it is a decision-grade map that catches the incentive pivots.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-xl border border-warm-border shadow-sm hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-lg text-text-main mb-2 border-b border-warm-border pb-2 flex justify-between items-center">
+                        <span>Players</span> <span class="text-xl">🎭</span>
+                    </h3>
+                    <p class="text-sm text-text-muted mb-4">Decision-making units whose choices affect payoffs. A common error is treating a complex coalition as a single player.</p>
+                    <p class="text-xs font-semibold text-accent-primary bg-warm-surface p-2 rounded">Diagnostic: Whose incentives must align for this decision to happen?</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-warm-border shadow-sm hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-lg text-text-main mb-2 border-b border-warm-border pb-2 flex justify-between items-center">
+                        <span>Actions</span> <span class="text-xl">⚡</span>
+                    </h3>
+                    <p class="text-sm text-text-muted mb-4">Feasible moves at each decision point. Strategy is the art of expanding your action set while shrinking theirs.</p>
+                    <p class="text-xs font-semibold text-accent-primary bg-warm-surface p-2 rounded">Diagnostic: What can each side do other than the obvious yes/no?</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-warm-border shadow-sm hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-lg text-text-main mb-2 border-b border-warm-border pb-2 flex justify-between items-center">
+                        <span>Payoffs</span> <span class="text-xl">🎯</span>
+                    </h3>
+                    <p class="text-sm text-text-muted mb-4">What players ultimately care about: money, power, reputation, or risk. If you mis-specify payoffs, you misread rationality.</p>
+                    <p class="text-xs font-semibold text-accent-primary bg-warm-surface p-2 rounded">Diagnostic: What are they maximising including political/reputational terms?</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-warm-border shadow-sm hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-lg text-text-main mb-2 border-b border-warm-border pb-2 flex justify-between items-center">
+                        <span>Timing</span> <span class="text-xl">⏱️</span>
+                    </h3>
+                    <p class="text-sm text-text-muted mb-4">Who moves when. Timing shapes commitment. Moving first anchors expectations; moving second exploits revealed info.</p>
+                    <p class="text-xs font-semibold text-accent-primary bg-warm-surface p-2 rounded">Diagnostic: Can I restructure it so the other side commits first?</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-warm-border shadow-sm hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-lg text-text-main mb-2 border-b border-warm-border pb-2 flex justify-between items-center">
+                        <span>Information</span> <span class="text-xl">👁️‍🗨️</span>
+                    </h3>
+                    <p class="text-sm text-text-muted mb-4">What players know. Information is not just knowledge; it's a weapon. Hiding preserves optionality; revealing persuades.</p>
+                    <p class="text-xs font-semibold text-accent-primary bg-warm-surface p-2 rounded">Diagnostic: What do they know that I don't, and vice versa?</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-warm-border shadow-sm hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-lg text-text-main mb-2 border-b border-warm-border pb-2 flex justify-between items-center">
+                        <span>Commitment</span> <span class="text-xl">🔗</span>
+                    </h3>
+                    <p class="text-sm text-text-muted mb-4">The ability to bind your future self. Without it, your opponent expects you to change your mind, making threats empty.</p>
+                    <p class="text-xs font-semibold text-accent-primary bg-warm-surface p-2 rounded">Diagnostic: Can I bind my future action in a verifiable way?</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sandbox" class="py-20 bg-warm-bg relative border-t border-warm-border">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="mb-12 text-center">
                 <h2 class="text-3xl font-serif font-bold text-text-main mb-4">The Strategic Sandbox</h2>
@@ -200,10 +215,8 @@
                 </p>
             </div>
 
-            <!-- Dashboard Layout -->
             <div class="bg-white rounded-2xl shadow-xl border border-warm-border overflow-hidden flex flex-col lg:flex-row">
                 
-                <!-- Sidebar / Tabs -->
                 <div class="w-full lg:w-1/4 bg-warm-surface border-b lg:border-b-0 lg:border-r border-warm-border p-4 flex flex-row lg:flex-col gap-2 overflow-x-auto lg:overflow-x-visible">
                     <button onclick="switchGame('pd')" id="btn-pd" class="tab-btn w-full text-left px-4 py-3 rounded-lg font-semibold text-accent-primary bg-white border border-accent-primary shadow-sm transition-all whitespace-nowrap lg:whitespace-normal">
                         Prisoner's Dilemma
@@ -216,22 +229,19 @@
                     </button>
                 </div>
 
-                <!-- Main Content Area -->
                 <div class="w-full lg:w-3/4 p-6 lg:p-10">
                     <div class="flex flex-col xl:flex-row gap-10">
                         
-                        <!-- Left Column: Context & Matrix -->
                         <div class="w-full xl:w-1/2 flex flex-col gap-6">
                             <div>
                                 <h3 id="game-title" class="text-2xl font-bold font-serif mb-2">The Prisoner's Dilemma</h3>
                                 <p id="game-desc" class="text-text-muted text-sm leading-relaxed">
-                                    Two suspects are arrested. The police offer them a deal: betray your partner (Defect) or stay silent (Cooperate). If both stay silent, they get 1 year. If both betray, they get 2 years. If one betrays and the other is silent, the betrayer goes free (0) and the silent one gets 3 years.
+                                    Two suspects are arrested. The police offer them a deal: betray your partner (Defect) or stay silent (Cooperate). Individual rationality leads to a collectively worse outcome.
                                 </p>
                             </div>
 
-                            <!-- Interactive Matrix -->
                             <div class="bg-warm-surface p-4 rounded-xl border border-warm-border">
-                                <h4 class="text-sm font-bold text-center mb-4 uppercase tracking-wider text-text-muted">Payoff Matrix <span class="font-normal normal-case text-xs">(Click cells to analyze)</span></h4>
+                                <h4 class="text-sm font-bold text-center mb-4 uppercase tracking-wider text-text-muted">Payoff Matrix</h4>
                                 
                                 <table class="matrix-table text-center text-sm">
                                     <tr>
@@ -248,8 +258,6 @@
                                     <tr>
                                         <td rowspan="2" class="font-bold text-p1-color pr-2 border-r border-warm-border rotate-180" style="writing-mode: vertical-rl;">Player 1 (Col)</td>
                                         <td id="p1-s1-label" class="font-semibold px-2">Cooperate</td>
-                                        
-                                        <!-- Cell 1,1 -->
                                         <td class="p-1">
                                             <div id="cell-0" onclick="selectOutcome(0)" class="matrix-cell bg-white border border-warm-border rounded p-3 h-full flex flex-col justify-center items-center gap-1">
                                                 <div class="flex justify-center gap-4 w-full font-mono text-lg">
@@ -260,8 +268,6 @@
                                                 <span id="label-0" class="text-[10px] uppercase text-text-muted font-semibold hidden lg:block">Reward</span>
                                             </div>
                                         </td>
-                                        
-                                        <!-- Cell 1,2 -->
                                         <td class="p-1">
                                             <div id="cell-1" onclick="selectOutcome(1)" class="matrix-cell bg-white border border-warm-border rounded p-3 h-full flex flex-col justify-center items-center gap-1">
                                                 <div class="flex justify-center gap-4 w-full font-mono text-lg">
@@ -275,8 +281,6 @@
                                     </tr>
                                     <tr>
                                         <td id="p1-s2-label" class="font-semibold px-2">Defect</td>
-                                        
-                                        <!-- Cell 2,1 -->
                                         <td class="p-1">
                                             <div id="cell-2" onclick="selectOutcome(2)" class="matrix-cell bg-white border border-warm-border rounded p-3 h-full flex flex-col justify-center items-center gap-1">
                                                 <div class="flex justify-center gap-4 w-full font-mono text-lg">
@@ -287,8 +291,6 @@
                                                 <span id="label-2" class="text-[10px] uppercase text-text-muted font-semibold hidden lg:block">Temp / Sucker</span>
                                             </div>
                                         </td>
-                                        
-                                        <!-- Cell 2,2 -->
                                         <td class="p-1">
                                             <div id="cell-3" onclick="selectOutcome(3)" class="matrix-cell bg-white border border-warm-border rounded p-3 h-full flex flex-col justify-center items-center gap-1 bg-gray-50 border-gray-300">
                                                 <div class="flex justify-center gap-4 w-full font-mono text-lg">
@@ -301,79 +303,148 @@
                                         </td>
                                     </tr>
                                 </table>
-                                <div class="mt-4 text-xs text-text-muted text-center">
-                                    Format: (<span class="text-p1-color font-bold">Player 1 Payoff</span>, <span class="text-p2-color font-bold">Player 2 Payoff</span>). Higher is better.
-                                </div>
                             </div>
                             
-                            <!-- Insight Box -->
                             <div id="insight-box" class="bg-blue-50 border-l-4 border-p1-color p-4 rounded-r-lg">
                                 <h4 class="font-bold text-p1-color mb-1 text-sm">Strategic Insight</h4>
-                                <p id="insight-text" class="text-sm text-text-main">
-                                    Click a cell in the matrix to see an analysis of that outcome.
-                                </p>
+                                <p id="insight-text" class="text-sm text-text-main">Click a cell in the matrix to see an analysis.</p>
                             </div>
                         </div>
 
-                        <!-- Right Column: Visualization -->
                         <div class="w-full xl:w-1/2 flex flex-col justify-center">
                             <h4 class="text-center font-semibold mb-4">Total System Utility (Combined Payoff)</h4>
-                            <!-- CHART CONTAINER: Strictly styled to prevent layout shifts/overflow -->
                             <div class="chart-container">
                                 <canvas id="outcomeChart"></canvas>
                             </div>
-                            <p class="text-xs text-text-muted text-center mt-4">
-                                This chart illustrates the "socially optimal" outcome vs. the likely outcome driven by individual rational self-interest.
-                            </p>
                         </div>
-
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Applications Section -->
-    <section id="applications" class="py-20 bg-white">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="advanced" class="py-20 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="mb-12">
-                <h2 class="text-3xl font-serif font-bold text-text-main mb-4">Beyond the Sandbox: Real-World Dynamics</h2>
-                <p class="text-text-muted max-w-3xl leading-relaxed">
-                    Game theory is not limited to stylized matrices. It models the evolution of species, the fluctuation of markets, and international diplomacy. Here is how the mathematics of strategy shapes our world.
+                <h2 class="text-3xl font-serif font-bold text-text-main mb-4">Advanced Strategic Intuition</h2>
+                <p class="text-text-muted text-lg leading-relaxed">
+                    Expand these research-grade concept modules to deepen your understanding of credibility, information asymmetry, and mechanism design.
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+            <div class="space-y-6">
                 
-                <!-- Text Content -->
-                <div class="space-y-6">
-                    <div class="border-l-2 border-accent-secondary pl-6">
-                        <h3 class="text-xl font-bold text-text-main mb-2">Evolutionary Stable Strategies (Biology)</h3>
-                        <p class="text-sm text-text-muted">
-                            In biology, players don't "choose" strategies rationally; they inherit them (e.g., Aggressive "Hawk" vs. Peaceful "Dove"). The payoff is reproductive success. Over generations, populations reach an equilibrium where no mutant strategy can invade.
-                        </p>
+                <div class="border border-warm-border rounded-xl overflow-hidden shadow-sm">
+                    <div class="bg-warm-surface px-6 py-4 border-b border-warm-border">
+                        <h3 class="text-xl font-bold font-serif text-text-main">I. Bargaining, Power & Credibility</h3>
                     </div>
-                    <div class="border-l-2 border-accent-primary pl-6">
-                        <h3 class="text-xl font-bold text-text-main mb-2">Oligopoly Pricing (Economics)</h3>
-                        <p class="text-sm text-text-muted">
-                            Airlines or telecom companies constantly play an iterated Prisoner's Dilemma. If they collude to keep prices high, profits soar. But the temptation to secretly undercut the competitor to steal market share usually drives prices down to a Nash Equilibrium that benefits consumers.
-                        </p>
-                    </div>
-                    <div class="border-l-2 border-p1-color pl-6">
-                        <h3 class="text-xl font-bold text-text-main mb-2">Brinkmanship (Political Science)</h3>
-                        <p class="text-sm text-text-muted">
-                            The Cuban Missile Crisis was a classic "Game of Chicken." Both nations wanted to avoid mutual destruction (the worst payoff), but each wanted the other to swerve first to gain geopolitical dominance. Creating the perception of irrationality can actually be a winning strategy here.
-                        </p>
+                    <div class="p-6 space-y-6 bg-white">
+                        
+                        <details class="group border-b border-warm-border pb-4 last:border-0 last:pb-0">
+                            <summary class="flex justify-between items-center font-bold cursor-pointer list-none hover:text-accent-primary transition-colors text-lg">
+                                BATNA & Reservation Values
+                                <span class="transition group-open:rotate-180">
+                                    <svg fill="none" height="24" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                                </span>
+                            </summary>
+                            <div class="text-text-muted mt-4 text-sm leading-relaxed space-y-4">
+                                <p><strong class="text-text-main">The Concept:</strong> Best Alternative to a Negotiated Agreement. Your reservation value is your minimum acceptable deal: the payoff you get from walking away.</p>
+                                <p><strong class="text-text-main">Why it matters:</strong> People believe eloquence or "hardball tactics" create power. In reality, structural power is BATNA quality plus credibility. Without a clear reservation value, you negotiate against your own emotions and get anchored into bad deals.</p>
+                                <div class="bg-warm-surface p-3 rounded text-accent-primary font-semibold">
+                                    Diagnostic: "If I say 'no', what happens next—and is it acceptable to me?"
+                                </div>
+                            </div>
+                        </details>
+
+                        <details class="group border-b border-warm-border pb-4 last:border-0 last:pb-0">
+                            <summary class="flex justify-between items-center font-bold cursor-pointer list-none hover:text-accent-primary transition-colors text-lg">
+                                Threats, Promises & Brinkmanship
+                                <span class="transition group-open:rotate-180">
+                                    <svg fill="none" height="24" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                                </span>
+                            </summary>
+                            <div class="text-text-muted mt-4 text-sm leading-relaxed space-y-4">
+                                <p><strong class="text-text-main">The Concept:</strong> A threat is a conditional plan to impose harm; a promise is a conditional reward. Brinkmanship is coercion through risk.</p>
+                                <p><strong class="text-text-main">Why it matters:</strong> Common sense thinks intensity makes threats credible ("I really mean it"). Game theory dictates credibility is a payoff constraint. If carrying out the threat is against your interest at the moment of execution, it is cheap talk. In brinkmanship, actors may rationally seek risk when bargaining leverage depends on making the opponent prefer concession to gambling.</p>
+                                <div class="bg-warm-surface p-3 rounded text-accent-primary font-semibold">
+                                    Diagnostic: "If they call my bluff, will I *actually* want to do the threatened action then?"
+                                </div>
+                            </div>
+                        </details>
+
                     </div>
                 </div>
 
-                <!-- Visualization: Population Dynamics Chart -->
-                <div class="bg-warm-surface p-6 rounded-xl border border-warm-border">
-                    <h4 class="font-bold text-center mb-2">Evolutionary Game Theory: Hawk vs. Dove</h4>
-                    <p class="text-xs text-center text-text-muted mb-6">Simulation of population ratio over time reaching equilibrium.</p>
-                    <!-- CHART CONTAINER -->
-                    <div class="chart-container" style="height: 300px;">
-                        <canvas id="evoChart"></canvas>
+                <div class="border border-warm-border rounded-xl overflow-hidden shadow-sm">
+                    <div class="bg-warm-surface px-6 py-4 border-b border-warm-border">
+                        <h3 class="text-xl font-bold font-serif text-text-main">II. Information & Deception</h3>
+                    </div>
+                    <div class="p-6 space-y-6 bg-white">
+                        
+                        <details class="group border-b border-warm-border pb-4 last:border-0 last:pb-0">
+                            <summary class="flex justify-between items-center font-bold cursor-pointer list-none hover:text-accent-primary transition-colors text-lg">
+                                Adverse Selection (Hidden Information)
+                                <span class="transition group-open:rotate-180">
+                                    <svg fill="none" height="24" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                                </span>
+                            </summary>
+                            <div class="text-text-muted mt-4 text-sm leading-relaxed space-y-4">
+                                <p><strong class="text-text-main">The Concept:</strong> Market failure driven by hidden information. When sellers/agents know more about quality than buyers, trades attract worse types, depressing average quality (the "Lemons" problem).</p>
+                                <p><strong class="text-text-main">Why it matters:</strong> People treat bad outcomes as evidence of bad actors. Adverse selection shows how good actors leave voluntarily when the pool becomes unattractive. To fight it, you need signals (warranties) or screening (contract menus).</p>
+                            </div>
+                        </details>
+
+                        <details class="group border-b border-warm-border pb-4 last:border-0 last:pb-0">
+                            <summary class="flex justify-between items-center font-bold cursor-pointer list-none hover:text-accent-primary transition-colors text-lg">
+                                Moral Hazard (Hidden Action)
+                                <span class="transition group-open:rotate-180">
+                                    <svg fill="none" height="24" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                                </span>
+                            </summary>
+                            <div class="text-text-muted mt-4 text-sm leading-relaxed space-y-4">
+                                <p><strong class="text-text-main">The Concept:</strong> Inefficiency driven by hidden action: after contracting, an agent takes actions affecting outcomes that the principal cannot fully observe or contract on.</p>
+                                <p><strong class="text-text-main">Why it matters:</strong> People frame moral hazard as moral weakness. Game theory frames it as incentive misalignment under observability constraints. When effort is unobservable, you must shift from "trust" to contract architecture: monitoring, performance measures, and risk-sharing.</p>
+                            </div>
+                        </details>
+                        
+                        <details class="group border-b border-warm-border pb-4 last:border-0 last:pb-0">
+                            <summary class="flex justify-between items-center font-bold cursor-pointer list-none hover:text-accent-primary transition-colors text-lg">
+                                Signalling & Costly Signals
+                                <span class="transition group-open:rotate-180">
+                                    <svg fill="none" height="24" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                                </span>
+                            </summary>
+                            <div class="text-text-muted mt-4 text-sm leading-relaxed space-y-4">
+                                <p><strong class="text-text-main">The Concept:</strong> Actions taken to convey private information. A signal works when it is differentially costly: cheaper/easier for the "good type" to send than for the "bad type," making imitation unattractive.</p>
+                                <p><strong class="text-text-main">Why it matters:</strong> Common sense treats signals as "messages." In game theory, signals are actions embedded in incentives; cheap claims without cost usually fail. If you want to be believed, pay a cost that low-quality imitators would find intolerable.</p>
+                            </div>
+                        </details>
+
+                    </div>
+                </div>
+
+                <div class="border border-warm-border rounded-xl overflow-hidden shadow-sm">
+                    <div class="bg-warm-surface px-6 py-4 border-b border-warm-border">
+                        <h3 class="text-xl font-bold font-serif text-text-main">III. Mechanism Design</h3>
+                    </div>
+                    <div class="p-6 space-y-6 bg-white">
+                        
+                        <details class="group border-b border-warm-border pb-4 last:border-0 last:pb-0">
+                            <summary class="flex justify-between items-center font-bold cursor-pointer list-none hover:text-accent-primary transition-colors text-lg">
+                                Incentive Compatibility
+                                <span class="transition group-open:rotate-180">
+                                    <svg fill="none" height="24" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
+                                </span>
+                            </summary>
+                            <div class="text-text-muted mt-4 text-sm leading-relaxed space-y-4">
+                                <p><strong class="text-text-main">The Concept:</strong> A mechanism is incentive compatible if each player’s best response is to follow the intended strategy (often truth-telling), given the rules.</p>
+                                <p><strong class="text-text-main">Why it matters:</strong> You don’t get what you hope for; you get what is incentivised. The point is not to demand honesty; it is to make honesty optimal. Truth becomes an equilibrium strategy, not a moral request.</p>
+                                <div class="bg-warm-surface p-3 rounded text-accent-primary font-semibold">
+                                    Diagnostic: "If participants lie or game strategically, do the rules still lead to acceptable outcomes?"
+                                </div>
+                            </div>
+                        </details>
+
                     </div>
                 </div>
 
@@ -387,9 +458,7 @@
         </p>
     </footer>
 
-    <!-- JavaScript Application Logic -->
     <script>
-        // --- Data Storage: The Game Configurations ---
         const gameData = {
             pd: {
                 id: 'pd',
@@ -397,7 +466,6 @@
                 desc: "Two suspects are arrested. The police offer them a deal: betray your partner (Defect) or stay silent (Cooperate). Individual rationality leads to a collectively worse outcome. This highlights why trust and enforceable contracts are necessary in society.",
                 s1: "Cooperate",
                 s2: "Defect",
-                // Payoffs: [P1, P2]. Using positive utilities for chart clarity (0=worst, 3=best)
                 payoffs: [
                     [2, 2], // C,C (Reward)
                     [0, 3], // C,D (Sucker, Temptation)
@@ -426,7 +494,7 @@
                     [2, 2]  // Hare, Hare (Nash 2 - Risk dominant)
                 ],
                 labels: ["Mutual Success (Nash)", "Failed Stag Hunt", "Safe Hare Hunt", "Mutual Safe (Nash)"],
-                nashIndex: [0, 3], // Has two pure Nash equilibria
+                nashIndex: [0, 3], 
                 insights: [
                     "Both hunted Stag. This is a Nash Equilibrium and the 'Pareto Optimal' outcome (best for everyone). It requires high trust.",
                     "Player 1 went for the Stag, Player 2 played it safe with the Hare. Player 1 gets nothing because they needed help.",
@@ -460,13 +528,7 @@
         let currentGame = 'pd';
         let barChartInstance = null;
 
-        // --- Core Interaction & State Management ---
-
         function initApp() {
-            // Setup Evolutionary Chart immediately
-            setupEvolutionaryChart();
-            
-            // Load initial game (Prisoner's Dilemma)
             switchGame('pd');
         }
 
@@ -474,7 +536,6 @@
             currentGame = gameId;
             const data = gameData[gameId];
 
-            // 1. Update Navigation Tabs
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.classList.remove('text-accent-primary', 'bg-white', 'border', 'border-accent-primary', 'shadow-sm');
                 btn.classList.add('text-text-muted', 'hover:bg-white', 'hover:text-text-main');
@@ -483,17 +544,13 @@
             activeBtn.classList.remove('text-text-muted', 'hover:bg-white', 'hover:text-text-main');
             activeBtn.classList.add('text-accent-primary', 'bg-white', 'border', 'border-accent-primary', 'shadow-sm');
 
-            // 2. Update Text Content
             document.getElementById('game-title').innerText = data.title;
             document.getElementById('game-desc').innerText = data.desc;
-
-            // 3. Update Matrix Labels
             document.getElementById('p1-s1-label').innerText = data.s1;
             document.getElementById('p1-s2-label').innerText = data.s2;
             document.getElementById('p2-s1-label').innerText = data.s1;
             document.getElementById('p2-s2-label').innerText = data.s2;
 
-            // 4. Update Matrix Values & Styling
             for (let i = 0; i < 4; i++) {
                 document.getElementById(`p1-val-${i}`).innerText = data.payoffs[i][0];
                 document.getElementById(`p2-val-${i}`).innerText = data.payoffs[i][1];
@@ -503,7 +560,6 @@
                 cell.classList.remove('bg-gray-50', 'border-gray-300', 'active');
                 cell.classList.add('bg-white');
 
-                // Highlight Nash Equilibrium visually
                 let isNash = Array.isArray(data.nashIndex) ? data.nashIndex.includes(i) : data.nashIndex === i;
                 if(isNash) {
                     cell.classList.replace('bg-white', 'bg-gray-50');
@@ -514,25 +570,21 @@
                 }
             }
 
-            // Reset Insight Box
             document.getElementById('insight-text').innerHTML = "<em>Click a cell in the matrix to see an analysis of that outcome.</em>";
             document.getElementById('insight-box').classList.replace('border-accent-secondary', 'border-p1-color');
             document.getElementById('insight-box').classList.replace('bg-orange-50', 'bg-blue-50');
 
-            // 5. Update Chart
             updateBarChart(data);
         }
 
         function selectOutcome(index) {
             const data = gameData[currentGame];
             
-            // Highlight active cell
             for(let i=0; i<4; i++) {
                 document.getElementById(`cell-${i}`).classList.remove('active');
             }
             document.getElementById(`cell-${index}`).classList.add('active');
 
-            // Update Insight Box
             const insightBox = document.getElementById('insight-box');
             insightBox.classList.replace('border-p1-color', 'border-accent-secondary');
             insightBox.classList.replace('bg-blue-50', 'bg-orange-50');
@@ -542,20 +594,15 @@
             
             document.getElementById('insight-text').innerHTML = data.insights[index] + nashTag;
 
-            // Highlight bar in chart (Requires custom plugin or dataset manipulation, keeping it simple: just re-render with color highlight)
             updateBarChart(data, index);
         }
-
-        // --- Chart.js Implementations ---
 
         function updateBarChart(data, highlightIndex = -1) {
             const ctx = document.getElementById('outcomeChart').getContext('2d');
             
-            // Calculate combined utility for the chart
             const combinedUtility = data.payoffs.map(pair => pair[0] + pair[1]);
             const labels = [`${data.s1}/${data.s1}`, `${data.s1}/${data.s2}`, `${data.s2}/${data.s1}`, `${data.s2}/${data.s2}`];
             
-            // Colors: Base color vs Highlight color
             const bgColors = combinedUtility.map((val, idx) => idx === highlightIndex ? '#4A7C59' : '#E2DCD0');
             const borderColors = combinedUtility.map((val, idx) => idx === highlightIndex ? '#3a6346' : '#b5af9f');
 
@@ -607,62 +654,7 @@
             }
         }
 
-        function setupEvolutionaryChart() {
-            const ctx = document.getElementById('evoChart').getContext('2d');
-            
-            // Synthetic data simulating population oscillation settling into equilibrium
-            const generations = Array.from({length: 30}, (_, i) => i + 1);
-            // Damped sine wave to simulate reaching equilibrium
-            const hawkRatio = generations.map(g => 0.6 + 0.3 * Math.sin(g * 0.5) * Math.exp(-g * 0.1));
-            const doveRatio = hawkRatio.map(h => 1 - h);
-
-            new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: generations,
-                    datasets: [
-                        {
-                            label: '% Hawks (Aggressive)',
-                            data: hawkRatio,
-                            borderColor: '#E07A5F',
-                            backgroundColor: 'rgba(224, 122, 95, 0.1)',
-                            borderWidth: 2,
-                            tension: 0.4,
-                            fill: true
-                        },
-                        {
-                            label: '% Doves (Peaceful)',
-                            data: doveRatio,
-                            borderColor: '#4A7C59',
-                            backgroundColor: 'rgba(74, 124, 89, 0.1)',
-                            borderWidth: 2,
-                            tension: 0.4,
-                            fill: true
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: { mode: 'index', intersect: false },
-                    plugins: {
-                        legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 6 } }
-                    },
-                    scales: {
-                        y: {
-                            min: 0, max: 1,
-                            ticks: { callback: function(value) { return (value * 100) + '%'; } },
-                            title: { display: true, text: 'Population Proportion' }
-                        },
-                        x: { title: { display: true, text: 'Generations' } }
-                    }
-                }
-            });
-        }
-
-        // Initialize on load
         window.addEventListener('DOMContentLoaded', initApp);
-
     </script>
 </body>
 </html>
